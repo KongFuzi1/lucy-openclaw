@@ -102,13 +102,15 @@ Lucy is **not fully working** right now — this is a live experiment. Honest st
 - ✅ `lucy-leash` classifier + anti-spam + Android URL stream validated end-to-end.
 - ✅ Read-only Gmail plumbing and the scheduler tool contract are in place.
 - ✅ `lucy-leash` has a passing unit-test suite (classifier / URL-lock / output sanitizer).
-- ✅ **Cron reminders: fixed** (was the most visible "not working" symptom).
-  They failed intermittently with `EmbeddedAttemptSessionTakeoverError` — a race
-  between the slow local-model turn and the busy shared gateway runtime
-  (heartbeat / Telegram / the leash poller) writing to the same session file
-  mid-generation. Fixed by running reminder turns on a **dedicated, isolated
-  agent** so nothing else touches their session while the model thinks. Full
-  root-cause write-up: [`docs/reminders-isolation.md`](docs/reminders-isolation.md).
+- 🟡 **Cron reminders: mitigated, hardware-bound** (was the most visible "not
+  working" symptom). Intermittent `EmbeddedAttemptSessionTakeoverError`: the
+  embedded runner releases the session lock during generation, and a slow
+  **cold model load under memory pressure** (gemma4:e4b doesn't stay resident on
+  this 8 GB-GPU / 15 GB-RAM box) blows that window open. A context-injection
+  helper made it worse by bloating the prompt. Mitigated by retiring that helper
+  + a lean isolated reminders agent (shorter/faster turns); the residual is a
+  genuine memory constraint. Full debugging write-up:
+  [`docs/reminders-isolation.md`](docs/reminders-isolation.md).
 - ⚠️ The per-URL **unblock state machine** in `lucy-leash` is still a TODO; the
   watcher streams URLs but the request-unblock flow isn't wired.
 - ⚠️ `leash-watcher` ships with `android:debuggable="true"` for development —
