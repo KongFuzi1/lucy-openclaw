@@ -1,0 +1,33 @@
+# --- Secrets & live config (NEVER commit) ---
+# Live OpenClaw config + its backups hold API keys, bot tokens, passwords.
+openclaw.json
+openclaw.json.*
+*.bak
+*.bak-*
+.env
+.env.*
+credentials/
+*-credentials.json
+*.keystore
+
+# --- Dependencies ---
+node_modules/
+
+# --- Build output (regenerated from source) ---
+dist/
+build/
+*.tgz
+# Exception: adguard-mcp is vendored as a built package (no src/), so its
+# compiled dist IS the deliverable — keep it.
+!adguard-mcp/dist/
+!adguard-mcp/dist/**
+*.apk
+*.apk.idsig
+*.dex
+*.class
+
+# --- Editor / OS ---
+.DS_Store
+.vscode/
+.idea/
+*.log

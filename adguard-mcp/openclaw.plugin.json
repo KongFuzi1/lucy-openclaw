@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "adguard",
+  "name": "AdGuard",
+  "version": "0.1.0",
+  "description": "AdGuard Home read/write tools across one or more instances.",
+  "entry": "./dist/index.js",
+  "activation": { "onStartup": true },
+  "compat": { "openclaw": ">=2026.4.22" },
+  "contracts": {
+    "tools": [
+      "adguard_status",
+      "adguard_stats",
+      "adguard_query_log",
+      "adguard_list_filter_lists",
+      "adguard_list_user_rules",
+      "adguard_list_blocked_services_catalog",
+      "adguard_check_host",
+      "adguard_get_blocked_services",
+      "adguard_get_dns_config",
+      "adguard_get_safesearch_settings",
+      "adguard_add_user_rule"
+    ]
+  },
+  "permissions": [],
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

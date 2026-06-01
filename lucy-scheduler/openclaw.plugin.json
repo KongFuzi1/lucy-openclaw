@@ -1,0 +1,54 @@
+{
+  "id": "lucy-scheduler",
+  "name": "Lucy Scheduler",
+  "description": "Schedule future messages to contacts (any channel) and future tasks for Lucy.",
+  "version": "0.1.0",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "required": ["contacts"],
+    "properties": {
+      "contacts": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "object",
+            "required": ["channel", "address"],
+            "properties": {
+              "channel": { "type": "string" },
+              "address": { "type": "string" },
+              "accountId": { "type": "string" }
+            }
+          }
+        },
+        "description": "Map of contact name -> {channel, address, accountId?}."
+      },
+      "defaultAccounts": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": { "type": "string" }
+        },
+        "description": "Per-channel default account id."
+      },
+      "principal": {
+        "type": "string",
+        "description": "Name of the principal contact. Messages to this contact get labelled [TO:USER]; everyone else gets [TO:<NAME>]."
+      },
+      "agentId": { "type": "string" },
+      "defaultTz": { "type": "string" }
+    }
+  },
+  "contracts": {
+    "tools": [
+      "remind",
+      "lucy_does_later",
+      "list_reminders",
+      "delete_reminder"
+    ],
+    "gatewayMethodDispatch": [
+      "authenticated-request"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "lucy-gmail",
+  "name": "Lucy Gmail",
+  "description": "Lucy's eyes on Mika's inbox. Read-only Gmail (IMAP App Password): skim, read, mark handled with a category label. Never sends.",
+  "version": "0.1.0",
+  "contracts": {
+    "tools": [
+      "search_mail",
+      "read_mail",
+      "handle_mail"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["username", "appPassword"],
+    "properties": {
+      "username": {
+        "type": "string",
+        "description": "Full Gmail address used as IMAP username."
+      },
+      "appPassword": {
+        "type": "string",
+        "description": "Gmail App Password (16 chars, spaces ok — they get stripped). Generate at https://myaccount.google.com/apppasswords. Requires 2FA."
+      },
+      "principal": {
+        "type": "string",
+        "description": "Address (or substring) that means 'from Mika himself' — forwarded mail etc. Matches against the envelope From; renders as [FROM:USER]."
+      },
+      "senders": {
+        "type": "object",
+        "description": "Map of label name -> { address } for known senders. Address-match renders as [FROM:<LABEL>] in the envelope. Same shape as lucy-scheduler's contacts map.",
+        "patternProperties": {
+          "^.*$": {
+            "type": "object",
+            "required": ["address"],
+            "additionalProperties": false,
+            "properties": {
+              "address": { "type": "string" }
+            }
+          }
+        }
+      },
+      "imap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "host": { "type": "string" },
+          "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "secure": { "type": "boolean" }
+        }
+      },
+      "defaultMailbox": {
+        "type": "string",
+        "default": "INBOX"
+      },
+      "defaultSearchLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 5,
+        "description": "Lucy glances; she doesn't bulk-process. Keep low."
+      },
+      "handledLabelPrefix": {
+        "type": "string",
+        "default": "Lucy",
+        "description": "Gmail label prefix Lucy applies via handle_mail. Final label is `<prefix>/<Category>`."
+      }
+    }
+  },
+  "uiHints": {
+    "username": {
+      "label": "Email address",
+      "help": "Mika's Gmail address (e.g. you@gmail.com).",
+      "placeholder": "you@gmail.com"
+    },
+    "appPassword": {
+      "label": "App Password",
+      "help": "Generate at https://myaccount.google.com/apppasswords. 2FA required.",
+      "sensitive": true,
+      "placeholder": "16-char app password"
+    },
+    "principal": {
+      "label": "Mika's address",
+      "help": "What 'from Mika' looks like in From headers. Used to label forwarded mail as [FROM:USER]."
+    }
+  }
+}

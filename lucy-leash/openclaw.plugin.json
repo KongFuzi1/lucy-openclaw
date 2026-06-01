@@ -1,0 +1,115 @@
+{
+  "id": "lucy-leash",
+  "name": "Lucy Leash",
+  "description": "Watch AdGuard DNS blocks and route Lucy to nag Mika via Telegram. Honors burst dedup + quiet hours.",
+  "version": "0.1.0",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "adguardUrl": {
+        "type": "string",
+        "default": "http://localhost",
+        "description": "AdGuard Home base URL (no trailing slash)"
+      },
+      "adguardUser": {
+        "type": "string",
+        "default": "admin",
+        "description": "AdGuard admin username"
+      },
+      "adguardPassword": {
+        "type": "string",
+        "description": "AdGuard admin password"
+      },
+      "pollIntervalMs": {
+        "type": "integer",
+        "default": 10000,
+        "minimum": 1000,
+        "description": "How often to poll AdGuard"
+      },
+      "burstWindowMs": {
+        "type": "integer",
+        "default": 600000,
+        "description": "Same domain blocked within this window = one event"
+      },
+      "globalCooldownMs": {
+        "type": "integer",
+        "default": 120000,
+        "description": "Minimum gap between any two nags"
+      },
+      "telegramAccountId": {
+        "type": "string",
+        "default": "Lucy",
+        "description": "Telegram account id (must exist in channels.telegram.accounts)"
+      },
+      "telegramChatId": {
+        "type": "string",
+        "description": "Mika's Telegram chat id"
+      },
+      "quietStartHour": {
+        "type": "integer",
+        "default": 22,
+        "minimum": 0,
+        "maximum": 23
+      },
+      "quietEndHour": {
+        "type": "integer",
+        "default": 8,
+        "minimum": 0,
+        "maximum": 23
+      },
+      "quietTz": {
+        "type": "string",
+        "default": "Europe/Kyiv"
+      },
+      "contentListNamePattern": {
+        "type": "string",
+        "default": "category-a|category-b",
+        "description": "Case-insensitive regex over AdGuard filter-list NAMES. A block from a list whose name matches counts as content-intent (e.g. an opt-in category blocklist you subscribe to). Classification is read from AdGuard, not a hardcoded domain list."
+      },
+      "noiseSectionPattern": {
+        "type": "string",
+        "default": "doh|dns|bypass|telemetry|\\bads?\\b|track",
+        "description": "Case-insensitive regex over the '! comment' headers in AdGuard user rules. Rules under a matching section (e.g. '! block DoH endpoints') are treated as background noise and never narrated; all other user-rule sections (manga, reddit, …) are content."
+      },
+      "metaRefreshMs": {
+        "type": "integer",
+        "default": 600000,
+        "description": "How often to re-read AdGuard filter metadata (lists + user rules) so new blocklists/sections are picked up without a restart."
+      },
+      "serviceBurstThreshold": {
+        "type": "integer",
+        "default": 4,
+        "minimum": 1,
+        "description": "Distinct domains in one service family (e.g. YouTube) within the burst window before a blocked-service hit counts as intent. Suppresses lone background lookups."
+      },
+      "serviceBurstWindowMs": {
+        "type": "integer",
+        "default": 60000,
+        "description": "Window for counting service-family lookups toward the burst threshold."
+      }
+    },
+    "required": ["adguardPassword", "telegramChatId"]
+  },
+  "uiHints": {
+    "adguardPassword": {
+      "label": "AdGuard Admin Password",
+      "help": "Password for the AdGuard Home admin user (used for the querylog API)"
+    },
+    "telegramChatId": {
+      "label": "Telegram Chat ID",
+      "help": "The chat where nags get delivered"
+    },
+    "burstWindowMs": {
+      "label": "Burst Dedup Window (ms)",
+      "help": "Same domain blocked within this many ms is collapsed into one event"
+    },
+    "globalCooldownMs": {
+      "label": "Global Nag Cooldown (ms)",
+      "help": "Minimum gap between any two nag messages"
+    }
+  }
+}
