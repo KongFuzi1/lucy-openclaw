@@ -102,9 +102,13 @@ Lucy is **not fully working** right now — this is a live experiment. Honest st
 - ✅ `lucy-leash` classifier + anti-spam + Android URL stream validated end-to-end.
 - ✅ Read-only Gmail plumbing and the scheduler tool contract are in place.
 - ✅ `lucy-leash` has a passing unit-test suite (classifier / URL-lock / output sanitizer).
-- ⚠️ **Cron reminders are currently failing** with
-  `EmbeddedAttemptSessionTakeoverError` (session-file lock contention when jobs
-  fire) — the most visible "not working" symptom today.
+- ✅ **Cron reminders: fixed** (was the most visible "not working" symptom).
+  They failed intermittently with `EmbeddedAttemptSessionTakeoverError` — a race
+  between the slow local-model turn and the busy shared gateway runtime
+  (heartbeat / Telegram / the leash poller) writing to the same session file
+  mid-generation. Fixed by running reminder turns on a **dedicated, isolated
+  agent** so nothing else touches their session while the model thinks. Full
+  root-cause write-up: [`docs/reminders-isolation.md`](docs/reminders-isolation.md).
 - ⚠️ The per-URL **unblock state machine** in `lucy-leash` is still a TODO; the
   watcher streams URLs but the request-unblock flow isn't wired.
 - ⚠️ `leash-watcher` ships with `android:debuggable="true"` for development —
@@ -118,6 +122,8 @@ lucy-scheduler/    OpenClaw plugin — reminders / scheduled tasks (TS)
 lucy-leash/        OpenClaw plugin — focus-guard over AdGuard (TS, tested)
 leash-watcher/     Android accessibility app — URL streamer (Java)
 adguard-mcp/       vendored third-party AdGuard MCP server (see Credits)
+scripts/           operational helpers (e.g. the retired cron-context injector)
+docs/              deep-dives — e.g. the cron session-takeover root cause + fix
 *.stock-default.md OpenClaw's stock SOUL/AGENTS templates, kept to show what I
                    started from before trimming them for the small model
 ```
